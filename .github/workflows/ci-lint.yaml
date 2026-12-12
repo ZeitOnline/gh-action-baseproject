@@ -33,7 +33,7 @@ jobs:
           persist-credentials: false
 
       - name: Run actionlint
-        uses: reviewdog/action-actionlint@1758727be30241166609dad4c97588b6ad411f32 # v1.79.1
+        uses: reviewdog/action-actionlint@63472f129a96809089d4399247e62e489ab2d3ec # v1.85.1
         with:
           reporter: github-pr-check
           # lint every workflow, not just the ones the PR touches

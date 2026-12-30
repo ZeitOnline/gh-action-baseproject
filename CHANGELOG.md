@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.19.0](https://github.com/ZeitOnline/gh-action-baseproject/compare/v0.18.0...v0.19.0) (2026-12-30)
+
+
+### Features
+
+* read the contract v2 keys of the baseproject config ([41e2382](https://github.com/ZeitOnline/gh-action-baseproject/commit/41e2382abab97994e58c7e1318e3769d80873a65))
+
+
+### Bug Fixes
+
+* **gha:** update github-actions ([b3d1647](https://github.com/ZeitOnline/gh-action-baseproject/commit/b3d16470dfb53dddceebc8c194ea27c49c0c355e))
+
 ## [0.18.0](https://github.com/ZeitOnline/gh-action-baseproject/compare/v0.17.3...v0.18.0) (2026-10-13)
 
 

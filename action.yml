@@ -163,13 +163,19 @@ runs:
       env:
         PROJECT_NAME: ${{ inputs.project_name }}
         ENVIRONMENT: ${{ inputs.environment }}
+        CONTRACT: ${{ fromJSON(steps.raw-config.outputs.INFOS).contract }}
       run: |
+        # A missing key silently becomes an empty output, so an outdated secret has to fail here.
+        if [[ "${CONTRACT}" != "2" ]]; then
+          echo "::error::The baseproject config of project '${PROJECT_NAME}' (environment '${ENVIRONMENT}') does not follow contract v2. Apply its Terraform baseproject instance with baseproject-google >= 2.0.0 and baseproject-k8s >= 1.0.0."
+          exit 1
+        fi
         echo "project_name=${PROJECT_NAME}" >> $GITHUB_OUTPUT
         echo "environment=${ENVIRONMENT}" >> $GITHUB_OUTPUT
-        echo "ci_sa_name=${{ fromJSON(steps.raw-config.outputs.INFOS).ci-sa-name }}" >> $GITHUB_OUTPUT
-        echo "wi_sa_name=${{ fromJSON(steps.raw-config.outputs.INFOS).wi-sa-name }}" >> $GITHUB_OUTPUT
-        echo "vault_role=${{ fromJSON(steps.raw-config.outputs.INFOS).vault-role }}" >> $GITHUB_OUTPUT
-        echo "gha_vault_role=${{ fromJSON(steps.raw-config.outputs.INFOS).gha-vault-role }}" >> $GITHUB_OUTPUT
+        echo "ci_sa_name=${{ fromJSON(steps.raw-config.outputs.INFOS).gcp_sa_ci_email }}" >> $GITHUB_OUTPUT
+        echo "wi_sa_name=${{ fromJSON(steps.raw-config.outputs.INFOS).gcp_sa_legacy_email }}" >> $GITHUB_OUTPUT
+        echo "vault_role=${{ fromJSON(steps.raw-config.outputs.INFOS).vault_role }}" >> $GITHUB_OUTPUT
+        echo "gha_vault_role=${{ fromJSON(steps.raw-config.outputs.INFOS).gha_vault_role }}" >> $GITHUB_OUTPUT
 
     - name: Retrieve Self-Surveillance Slack Token from Vault
       id: slack-token-vault
@@ -204,7 +210,7 @@ runs:
         echo "The separate K8s configuration secret was not found at:" >> $GITHUB_STEP_SUMMARY
         echo "\`${{ steps.vault_path.outputs.result }}/infos-k8s-${GKE_CLUSTER}\`" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
-        echo "**Note:** The secret is only created if \`ci_sa_is_namespace_admin\` is set in your baseproject_k8s instance." >> $GITHUB_STEP_SUMMARY
+        echo "**Note:** The secret is created by the \`baseproject-k8s\` instance of this cluster. Check that \`gke_cluster\` is the name of a cluster the project is deployed to." >> $GITHUB_STEP_SUMMARY
 
     # NOTE: needs an explicit `name`, same reason as `baseproject-config` above. This one
     # warned on every single call with `gke_auth: false`, because `raw-config-k8s` is then
@@ -217,9 +223,9 @@ runs:
       shell: bash
       run: |
         echo "namespace=${{ fromJSON(steps.raw-config-k8s.outputs.INFOS_K8S || '{}').namespace }}" >> $GITHUB_OUTPUT
-        echo "cluster_name=${{ fromJSON(steps.raw-config-k8s.outputs.INFOS_K8S || '{}').cluster-name }}" >> $GITHUB_OUTPUT
-        echo "cluster_project=${{ fromJSON(steps.raw-config-k8s.outputs.INFOS_K8S || '{}').cluster-project }}" >> $GITHUB_OUTPUT
-        echo "cluster_location=${{ fromJSON(steps.raw-config-k8s.outputs.INFOS_K8S || '{}').cluster-location }}" >> $GITHUB_OUTPUT
+        echo "cluster_name=${{ fromJSON(steps.raw-config-k8s.outputs.INFOS_K8S || '{}').cluster_name }}" >> $GITHUB_OUTPUT
+        echo "cluster_project=${{ fromJSON(steps.raw-config-k8s.outputs.INFOS_K8S || '{}').cluster_project }}" >> $GITHUB_OUTPUT
+        echo "cluster_location=${{ fromJSON(steps.raw-config-k8s.outputs.INFOS_K8S || '{}').cluster_location }}" >> $GITHUB_OUTPUT
 
     - name: Retrieve zon-ops GitHub user GPG key
       id: zon-ops-gpg
